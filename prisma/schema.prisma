@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senha     String
+  role      String   @default("corretor")
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Proprietario {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String?
+  cpfCnpj   String?
+  tipoPessoa String @default("F")
+  telefones String?
+  endereco  String?
+  anexos    String?
+  ativo     Boolean  @default(true)
+  imoveis   Imovel[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Empreendimento {
+  id           String   @id @default(cuid())
+  nome         String
+  incorporadora String?
+  endereco     String?
+  status       String   @default("lancamento")
+  descricao    String?
+  imoveis      Imovel[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Imovel {
+  id                String           @id @default(cuid())
+  codigoPublico     String?          @unique
+  codigoInterno     String?
+  fase              Int?             // 1=Pronto, 2=Em construção
+  statusComercial   Int              @default(1) // 1=Em anúncio, 3=Pausado, 8=Vendido, 9=Recusado
+  ativo             Boolean          @default(true)
+  publicar          Boolean          @default(true)
+  checksite         Boolean          @default(false)
+  cep               String?
+  endereco          String?
+  numero            String?
+  complemento       String?
+  bairro            String?
+  cidade            String?
+  estado            String?
+  bloco             String?
+  andar             String?
+  finalidade        Int              @default(1) // 1=Residencial, 2=Comercial, 3=Rural, 4=Industrial, 5=Corporativa
+  tipoImovel        String?          // Apartamento, Casa, Studio, Terreno, etc. — 50+ tipos
+  areaUtil          Float?
+  areaTotal         Float?
+  dormitorios       Int?
+  suites            Int?
+  banheiros         Int?
+  vagas             Int?
+  garagemCoberta    Boolean          @default(false)
+  mobiliado         Boolean          @default(false)
+  negocio           Int              @default(1) // 1=Venda, 2=Locação, 3=Venda e Locação
+  precoVenda        Int?             // centavos
+  precoLocacao      Int?
+  precoCondominio   Int?
+  precoIptu         Int?
+  aceitaFinanciamento Boolean        @default(false)
+  aceitaNegociacao  Boolean          @default(false)
+  ocultarPreco      Boolean          @default(false)
+  titulo            String?
+  descricao         String?
+  observacao        String?
+  proprietarioId    String?
+  proprietario      Proprietario?    @relation(fields: [proprietarioId], references: [id])
+  corretorId        String?
+  ocupacao          Int              @default(1) // 1=Desocupado
+  localChaves       Int              @default(1) // 1=Corretor, 2=Imobiliária, 5=Proprietário
+  destaque          Boolean          @default(false)
+  superDestaque     Boolean          @default(false)
+  anoConstrucao     Int?
+  padraoImovel      String?
+  padraoLocalizacao String?
+  empreendimentoId  String?
+  empreendimento    Empreendimento?  @relation(fields: [empreendimentoId], references: [id])
+  fotos             Foto[]
+  leads             Lead[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model Foto {
+  id        String   @id @default(cuid())
+  url       String
+  ordem     Int      @default(0)
+  ambiente  String?
+  ativo     Boolean  @default(true)
+  imovelId  String
+  imovel    Imovel   @relation(fields: [imovelId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Lead {
+  id               String   @id @default(cuid())
+  nome             String
+  email            String?
+  telefone         String?
+  origem           String   @default("manual") // facebook, site, whatsapp, indicacao
+  imovelId         String?
+  imovel           Imovel?  @relation(fields: [imovelId], references: [id])
+  corretorId       String?
+  statusAtendimento String  @default("novo") // novo, em_atendimento, convertido, arquivado
+  observacoes      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
